@@ -8828,7 +8828,9 @@ if(islandKey==="blue"){
  // The division is aligned with the upper edge of the oak niche (188 cm).
  const blueTowerSplit=1.88/(2.68/2.20),blueTowerGap=.006;
  y(1.20,2.20,.65,0,1.10,0,v.lower,ie);
- y(1.20,2.20,.007,0,1.10,.326,p(0x172832,.78),ie);
+ const blueSeamMat=p(0x172832,.78);
+ y(.006,2.194,.004,0,1.10,.331,blueSeamMat,ie);
+ for(const cx of [-.30,.30])y(.594,.006,.004,cx,blueTowerSplit,.331,blueSeamMat,ie);
  for(const cx of [-.30,.30])for(const [lo,hi] of [[0,blueTowerSplit],[blueTowerSplit,2.20]])y(.60-blueTowerGap,hi-lo-blueTowerGap,.035,cx,(lo+hi)/2,.348,v.lower,ie);
  // Keep the existing handle selector; move its two left-hand pulls close to the centre seam.
  ue.position.set(-.055,(blueTowerSplit+2.20)/2,.4);
