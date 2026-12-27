@@ -8,18 +8,18 @@ const query=new URLSearchParams(location.search).get('lang');
 let lang=query==='en'||query==='ka'?query:'ka';
 try{if(!query&&localStorage.getItem(pref)==='en')lang='en'}catch(_){}
 const textState=new WeakMap(),attrState=new WeakMap();
-const skip='script,style,noscript,textarea,[contenteditable=true],[data-legi-lang]';
+const skip='script,style,noscript,[contenteditable=true],[data-legi-lang]';
 const attrs=['title','aria-label','placeholder','alt'];
 function english(value){
  if(!/[\u10a0-\u10ff]/.test(value))return value;
- const trim=value.trim();if(Object.hasOwn(dictionary,trim))return value.replace(trim,dictionary[trim]);
+ const trim=value.trim();if(/^\d+\s*\/\s*\d+\s+მასალა$/.test(trim))return value.replace('მასალა',/\/\s*1\s+მასალა$/.test(trim)?'material':'materials');if(Object.hasOwn(dictionary,trim))return value.replace(trim,dictionary[trim]);
  let result=value;
  for(const k of keys)if(result.includes(k))result=result.split(k).join(dictionary[k]);
  return result;
 }
 function rendered(value){return lang==='en'?english(value):value}
 function translateNode(n){
- if(!n.parentElement||n.parentElement.closest(skip))return;
+ if(!n.parentElement||n.parentElement.closest(skip+',textarea'))return;
  const current=n.nodeValue||'';
  let state=textState.get(n);
  if(!state||current!==state.last){if(!/[\u10a0-\u10ff]/.test(current))return;state={original:current,last:current};textState.set(n,state)}
