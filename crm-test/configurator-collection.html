@@ -8653,7 +8653,13 @@ const iw=islandPreset.iw,depth=islandPreset.depth,edge=islandPreset.woodEnd;
 const shelfOak=p(0xffffff,.64),shelfBack=p(0xffffff,.74),ceramic=p(0xd7c6a8,.73),paper=p(0xd7cfbe,.7),leafMat=p(0x52633c,.8);
 shelfOak.map=legiWoodTexture("#b18a61",false);shelfBack.map=legiWoodTexture("#99724e",false);
 // The shelf uses a procedural oak texture, not a manufacturer catalogue number.
-if(islandKey==="blue"||islandKey==="burgundy")S.push({name:"თარო",material:shelfOak,code:"მუხის ტექსტურა (#B18A61)",isShelf:true});
+let shelfTargetOption=null;
+if(islandKey==="blue"||islandKey==="burgundy"){
+ const shelfIndex=S.length;
+ S.push({name:"თარო",material:shelfOak,code:"მუხის ტექსტურა (#B18A61)",isShelf:true,rotation:0,tx:1,ty:1,token:0});
+ shelfTargetOption=new Option("თარო",String(shelfIndex));
+ O("targets").append(shelfTargetOption);
+}
 function shelfBowl(xx,yy,zz,radius,group){cyl(radius,radius*.62,.065,xx,yy+.033,zz,ceramic,group);}
 function shelfPlant(xx,yy,zz,group){cyl(.078,.058,.095,xx,yy+.048,zz,ceramic,group);for(let k=0;k<7;k++){const angle=k*2.399;const leaf=cyl(.032,.006,.10,xx+Math.cos(angle)*.055,yy+.12+((k%3)*.015),zz+Math.sin(angle)*.045,leafMat,group);leaf.rotation.x=Math.sin(angle)*.65;leaf.rotation.z=Math.cos(angle)*.65;}}
 // Island carpenter layouts measured in metres, based on each supplied reference photo.
@@ -8721,6 +8727,11 @@ function rebuildReferenceShelves(startX){
  const key=islandKey+":"+bays+":"+cutIndex;
  if(key===shelfLayoutKey){refreshShelfLighting();return;}
  shelfLayoutKey=key;
+ if(shelfTargetOption){
+  const available=width>0&&(burg||blue);
+  shelfTargetOption.hidden=!available;shelfTargetOption.disabled=!available;
+  if(!available&&W.isShelf){W=S[0];se();}
+ }
  window.updateMaterialHud?.();
  while(referenceShelves.children.length){const child=referenceShelves.children[0];referenceShelves.remove(child);child.traverse(obj=>obj.geometry?.dispose());}
  shelfLights=[];
