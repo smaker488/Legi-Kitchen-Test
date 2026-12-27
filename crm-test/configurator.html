@@ -8617,7 +8617,10 @@ function neonTint(colour){
 }
 const neonFaceCanvas=neonTint("#327fff"),neonSideCanvas=neonTint("#0733a5"),neonGlowMask=neonTint("#1466ff");
 const glowCanvas=document.createElement("canvas");glowCanvas.width=1500;glowCanvas.height=700;const glowCtx=glowCanvas.getContext("2d");
-glowCtx.shadowColor="#075dff";glowCtx.shadowBlur=64;glowCtx.globalAlpha=.65;glowCtx.drawImage(neonGlowMask,150,150);
+// Soft elliptical spill complements the letter-shaped halo, including in lightweight mode.
+function wallSpill(x,y,rx,ry){glowCtx.save();glowCtx.translate(x,y);glowCtx.scale(rx,ry);const gradient=glowCtx.createRadialGradient(0,0,0,0,0,1);gradient.addColorStop(0,"rgba(14,75,255,.28)");gradient.addColorStop(.5,"rgba(28,101,255,.17)");gradient.addColorStop(1,"rgba(28,101,255,0)");glowCtx.fillStyle=gradient;glowCtx.fillRect(-1,-1,2,2);glowCtx.restore()}
+wallSpill(750,263,435,155);wallSpill(750,429,665,155);
+glowCtx.shadowColor="#075dff";glowCtx.shadowBlur=90;glowCtx.globalAlpha=.88;glowCtx.drawImage(neonGlowMask,150,150);
 glowCtx.shadowBlur=27;glowCtx.globalAlpha=.47;glowCtx.drawImage(neonGlowMask,150,150);
 glowCtx.shadowBlur=0;glowCtx.globalCompositeOperation="destination-out";glowCtx.globalAlpha=.82;glowCtx.drawImage(neonMask,150,150);glowCtx.globalAlpha=1;glowCtx.globalCompositeOperation="source-over";
 function neonTexture(canvas){const tex=new g0(canvas);tex.colorSpace=Yt;tex.needsUpdate=!0;return tex}
