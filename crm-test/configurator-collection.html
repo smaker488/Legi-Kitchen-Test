@@ -8825,17 +8825,17 @@ const returnCorner=new jt();e.add(returnCorner);const returnEnd=new jt();e.add(r
 if(islandKey==="blue"){
  for(const child of ie.children)child.visible=false;
  // Two 60 cm tall columns, each with exactly two door slabs.
- // The division is aligned with the upper edge of the oak niche (188 cm).
- const blueTowerSplit=1.88/(2.68/2.20),blueTowerGap=.006;
+ // Reference refrigerator: lower door 37% of full height, upper door 63%.
+ const blueTowerSplit=2.20*.37,blueTowerGap=.006;
  y(1.20,2.20,.65,0,1.10,0,v.lower,ie);
  const blueSeamMat=p(0x172832,.78);
  y(.006,2.194,.004,0,1.10,.331,blueSeamMat,ie);
  for(const cx of [-.30,.30])y(.594,.006,.004,cx,blueTowerSplit,.331,blueSeamMat,ie);
  for(const cx of [-.30,.30])for(const [lo,hi] of [[0,blueTowerSplit],[blueTowerSplit,2.20]])y(.60-blueTowerGap,hi-lo-blueTowerGap,.035,cx,(lo+hi)/2,.348,v.lower,ie);
  // Keep the existing handle selector; move its two left-hand pulls close to the centre seam.
- ue.position.set(-.055,(blueTowerSplit+2.20)/2,.4);
+ ue.position.set(-.055,(blueTowerSplit+2.20)/2-.025,.4);
  Ee.position.set(-.055,blueTowerSplit/2,.4);
- ue.geometry.dispose();ue.geometry=new Lo(.04,.45,.055,i?1:3,.009);
+ ue.geometry.dispose();ue.geometry=new Lo(.04,.95,.055,i?1:3,.009);
 }else if(islandKey==="burgundy"){
  // Reference: a continuous, aligned top fascia and full-height tall slab doors.
  // Ovens share one column; only this column has two drawer fronts under the ovens.
