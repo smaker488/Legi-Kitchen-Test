@@ -8650,8 +8650,9 @@ const floorItem=S.find(item=>item.material===x);floorItem.code="Oak / light";flo
 const islandGroup=new jt();islandGroup.name="LEGI 3D island and stools";e.add(islandGroup);islandGroup.position.set(islandPreset.ix,0,islandPreset.iz);
 const iw=islandPreset.iw,depth=islandPreset.depth,edge=islandPreset.woodEnd;
 // Reference-image wooden niches: genuinely hollow, with no concealed solid cabinet behind the openings.
-const shelfOak=p(0xffffff,.64),shelfBack=p(0xffffff,.74),ceramic=p(0xd7c6a8,.73),paper=p(0xd7cfbe,.7),leafMat=p(0x52633c,.8);
-shelfOak.map=legiWoodTexture("#b18a61",false);shelfBack.map=legiWoodTexture("#99724e",false);
+// The shelf boards, sides and inner backing share one editable material and texture.
+const shelfOak=p(0xffffff,.64),shelfBack=shelfOak,ceramic=p(0xd7c6a8,.73),paper=p(0xd7cfbe,.7),leafMat=p(0x52633c,.8);
+shelfOak.map=legiWoodTexture("#b18a61",false);
 // The shelf uses a procedural oak texture, not a manufacturer catalogue number.
 let shelfTargetOption=null;
 if(islandKey==="blue"||islandKey==="burgundy"){
