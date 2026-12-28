@@ -443,11 +443,11 @@ html[lang=en] .cabSize [lang=ka],html:not([lang=en]) .cabSize [lang=en]{display:
           <div id="loftRow"><span>ანტრესოლი</span><b id="loftSize"></b></div><div><span>საერთო სიმაღლე</span><b id="heightSum"></b></div><div style="border-top:1px solid #b2cdbd;margin-top:6px;padding-top:5px;font-weight:700"><span lang="ka">სულ</span><span lang="en">Total</span><b><span id="cabArea"></span> <span lang="ka">მ²</span><span lang="en">m²</span></b></div>
         </section>
         <label class="toggle">კუნძული და სკამები <input id="islandOn" type="checkbox" checked></label>
-        <label class="toggle">ანტრესოლი <input id="tier" type="checkbox" checked></label>
-<div id="loftPanel">
+        <label class="toggle">ანტრესოლი <input id="tier" type="checkbox"></label>
+<div id="loftPanel" hidden>
 <div id="loftModes" role="group" aria-label="ანტრესოლი"><button type="button" id="loftOne" aria-pressed="true"><b>ტიპი 1</b></button><button type="button" id="loftTwo" aria-pressed="false"><b>ტიპი 2</b></button></div>
 <label>ანტრესოლის სიმაღლე (სმ) <output class="range-value" data-range="loftCm">50</output><input type="range" id="loftCm" min="30" max="50" step="1" value="50"></label></div>
-        <label><span class="heightKa">ზედა ფასადის სიმაღლე (სმ)</span><span class="heightEn">Upper front height (cm)</span> <output class="range-value" data-range="upperCmRange">120</output><input id="upperCmRange" type="range" min="70" max="120" step="1" value="120"></label><label><span class="heightKa">დიდი კარადის სიმაღლე (სმ)</span><span class="heightEn">Tall cabinet height (cm)</span> <output class="range-value" data-range="towerCmRange">270</output><input id="towerCmRange" type="range" min="220" max="270" step="1" value="270"></label><label>დაშორება იატაკიდან (სმ) <output class="range-value" id="cm">10</output><input id="lift" type="range" min="0" max="30" value="10"></label><label><span class="heightKa">ჭერის სიმაღლე (სმ)</span><span class="heightEn">Ceiling height (cm)</span> <output class="range-value" data-range="roomHeightCm">320</output><input id="roomHeightCm" type="range" min="250" max="320" step="1" value="320"></label>
+        <label><span class="heightKa">ზედა ფასადის სიმაღლე (სმ)</span><span class="heightEn">Upper front height (cm)</span> <output class="range-value" data-range="upperCmRange">120</output><input id="upperCmRange" type="range" min="70" max="120" step="1" value="120"></label><label><span class="heightKa">დიდი კარადის სიმაღლე (სმ)</span><span class="heightEn">Tall cabinet height (cm)</span> <output class="range-value" data-range="towerCmRange">270</output><input id="towerCmRange" type="range" min="220" max="270" step="1" value="270"></label><label>დაშორება იატაკიდან (სმ) <output class="range-value" id="cm">10</output><input id="lift" type="range" min="0" max="30" value="10"></label><label><span class="heightKa">ჭერის სიმაღლე (სმ)</span><span class="heightEn">Ceiling height (cm)</span> <output class="range-value" data-range="roomHeightCm">270</output><input id="roomHeightCm" type="range" min="250" max="320" step="1" value="270"></label>
 <small id="ceilingFit" role="status"><span class="heightKa">ჭერის მინიმალური სიმაღლეა </span><span class="heightEn">Minimum ceiling height </span><b id="ceilingMin"></b><span class="heightKa"> სმ</span><span class="heightEn"> cm</span></small>
         <div class="section-rule"><h3>ფასადები და სახელურები</h3>
         <label>ზედაპირი<select id="finish"><option value=".65">მქრქალი</option><option value=".12">პრიალა</option></select></label>
@@ -8876,14 +8876,15 @@ const lowerWash=new _i(0xffedda,0,3.6,.20);
  const pendantLights=[],hangs=[];
  const lensMat=new Q0({color:0xffe7b5,emissive:0xffd39b,emissiveIntensity:.65,roughness:.45});
 for(const bx of [-iw*.235,iw*.235]){hangs.push([cyl(.07,.07,.035,bx,3.345,0,brass,pendantGroup),cyl(.008,.008,1.25,bx,2.705,0,brass,pendantGroup)]);cyl(.11,.29,.10,bx,2.04,0,brass,pendantGroup);cyl(.29,.29,.025,bx,1.98,0,brass,pendantGroup);cyl(.258,.258,.013,bx,1.962,0,lensMat,pendantGroup);const pl=new _i(0xffe3bd,8,.43,.43);pl.position.set(bx,1.95,0);pl.rotation.x=-Math.PI/2;pendantGroup.add(pl);pendantLights.push(pl);}
-function moveCeiling(){
+function adjustPendantHeight(){
  const drop=(320-Number(O("roomHeightCm").value))/100;
  for(const [mount,cord] of hangs){
   mount.position.y=3.345-drop;
   cord.scale.y=(1.25-drop)/1.25;cord.position.y=2.705-drop/2;
  }
- j();o();
 }
+adjustPendantHeight();
+function moveCeiling(){adjustPendantHeight();j();o();}
 O("roomHeightCm").addEventListener("input",moveCeiling);
 function syncCabinetLights(hue){
  const power=O("ceilingOn").checked?Number(O("ceilingPower").value):0;
