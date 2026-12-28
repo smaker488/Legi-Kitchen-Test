@@ -395,7 +395,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid #fff
 .cabSize small{display:block;margin-bottom:4px;font-size:12px}
 html[lang=en] .cabSize [lang=ka],html:not([lang=en]) .cabSize [lang=en]{display:none}
 @media(max-width:600px),(max-height:500px){.brand h1{font-size:clamp(11px,3vw,15px);max-width:14ch}}
-</style><style>#swatches button[hidden]{display:none!important}#swatches button[data-sku]{height:auto;max-height:none}#swatches button[data-sku] .code,#chosen{white-space:normal;overflow-wrap:anywhere;max-height:none;height:auto;display:block;line-height:1.35}#swatches button[data-sku] small{font-size:11px;padding:0 6px;color:#35634e}#legiCategory{width:100%;margin:3px 0 9px}</style><style>html[lang=en] .heightKa,html:not([lang=en]) .heightEn{display:none!important}</style><style>#loftModes{display:grid;gap:5px}#loftModes button{white-space:normal;text-align:left;height:auto;padding:8px;font:inherit;font-size:12px;line-height:1.5;background:white;color:#23463c;border:1px solid #b0cbbf;border-radius:8px}#loftModes button[aria-pressed=true]{background:#216048;color:white}#loftPanel[hidden]{display:none!important}</style></head>
+</style><style>#swatches button[hidden]{display:none!important}#swatches button[data-sku]{height:auto;max-height:none}#swatches button[data-sku] .code,#chosen{white-space:normal;overflow-wrap:anywhere;max-height:none;height:auto;display:block;line-height:1.35}#swatches button[data-sku] small{font-size:11px;padding:0 6px;color:#35634e}#legiCategory{width:100%;margin:3px 0 9px}</style><style>html[lang=en] .heightKa,html:not([lang=en]) .heightEn{display:none!important}</style><style>#loftModes{display:grid;grid-template-columns:1fr 1fr;gap:5px}#loftModes button{white-space:normal;text-align:center;height:auto;padding:8px;font:inherit;font-size:12px;line-height:1.5;background:white;color:#23463c;border:1px solid #b0cbbf;border-radius:8px}#loftModes button[aria-pressed=true]{background:#216048;color:white}#loftPanel[hidden]{display:none!important}</style></head>
 <body>
 
 <header class="app-header">
@@ -445,7 +445,7 @@ html[lang=en] .cabSize [lang=ka],html:not([lang=en]) .cabSize [lang=en]{display:
         <label class="toggle">კუნძული და სკამები <input id="islandOn" type="checkbox" checked></label>
         <label class="toggle">ანტრესოლი <input id="tier" type="checkbox" checked></label>
 <div id="loftPanel">
-<div id="loftModes" role="group" aria-label="ანტრესოლი"><button type="button" id="loftOne" aria-pressed="true"><b>ტიპი 1</b> · ქვედა კარადის ზედაპირზე გასწორებული</button><button type="button" id="loftTwo" aria-pressed="false"><b>ტიპი 2</b> · დიდი კარადის ზედაპირზე გასწორებული</button></div>
+<div id="loftModes" role="group" aria-label="ანტრესოლი"><button type="button" id="loftOne" aria-pressed="true"><b>ტიპი 1</b></button><button type="button" id="loftTwo" aria-pressed="false"><b>ტიპი 2</b></button></div>
 <label>ანტრესოლის სიმაღლე (სმ) <output class="range-value" data-range="loftCm">50</output><input type="range" id="loftCm" min="30" max="50" step="1" value="50"></label></div>
         <label>დაშორება იატაკიდან (სმ) <output class="range-value" id="cm">10</output><input id="lift" type="range" min="0" max="30" value="10"></label><label><span class="heightKa">ზედა ფასადის სიმაღლე (სმ)</span><span class="heightEn">Upper front height (cm)</span> <output class="range-value" data-range="upperCmRange">120</output><input id="upperCmRange" type="range" min="70" max="120" step="1" value="120"></label><label><span class="heightKa">დიდი კარადის სიმაღლე (სმ)</span><span class="heightEn">Tall cabinet height (cm)</span> <output class="range-value" data-range="towerCmRange">270</output><input id="towerCmRange" type="range" min="220" max="270" step="1" value="270"></label>
         <div class="section-rule"><h3>ფასადები და სახელურები</h3>
@@ -8956,17 +8956,17 @@ function resizeTowers(){
   const cut=Math.min(delta,high-low-.01);
   mesh.scale.y=sy*(1-cut/(high-low));mesh.position.y=cy-cut/(2*factor);
  }
- updateCabinetSizes();o()
+ layOutLoft()
 }
 O("towerCmRange").addEventListener("input",resizeTowers);
-O("upperCmRange").addEventListener("input",()=>{positionIslandHob();updateCabinetSizes();o()});
+O("upperCmRange").addEventListener("input",()=>{positionIslandHob();layOutLoft()});
 function updateCabinetSizes(){
  const lowerWidth=J*60,upperWidth=ee*60,lowerHeight=90-Number(O("lift").value);
  const upper=+O("upperCmRange").value,tall=+O("towerCmRange").value;
  O("upperCm").textContent=upper;O("ovenCm").textContent=tall;
  const tallWidth=islandKey==="burgundy"?240:120, extra=islandKey==="blue"?60:0;
  const loft=O("tier").checked?Number(O("loftCm").value):0,span=upperWidth+tallWidth+extra;
- const total=loft?270+loft:Math.max(150+upper,tall);
+ const total=Math.max(150+upper,tall)+loft;
  O("heightSum").textContent=total+" სმ";
  O("loftRow").style.display=loft?"flex":"none";
  O("loftSize").textContent=span+" × "+loft+" · "+(span*loft/10000).toFixed(2)+" მ²";
@@ -8997,9 +8997,15 @@ for(let k=0;k<2;k++){
 function layOutLoft(){
  const enabled=O("tier").checked,second=O("loftTwo").getAttribute("aria-pressed")==="true";
  const height=+O("loftCm").value/100;
- const plane=second?(islandKey==="burgundy"?.367:islandKey==="blue"?.3655:.3725):.3375;
+ const upperBase=(150+Number(O("upperCmRange").value))/100;
+ const towerBase=Number(O("towerCmRange").value)/100;
+ const shelfStart=ee-Math.min(2,Math.max(0,ee-1));
  function place(g,x,depthZ,turn,bodyDepth){
-  g.visible=enabled;g.position.set(x,2.70,depthZ);g.rotation.y=turn;
+  const idx=P.indexOf(g),upper=idx>=0;
+  const face=upper?(islandKey==="burgundy"&&idx>=shelfStart?.145:.161)
+   :islandKey==="burgundy"?.367:islandKey==="blue"?(g===loftExtras[0]?.3675:.3655):(g===fe?.3675:.3725);
+  const plane=face+(second?.10:0);
+  g.visible=enabled;g.position.set(x,upper?upperBase:towerBase,depthZ);g.rotation.y=turn;
   const [box,door,pull]=g.children;
   box.material=door.material=Me;
   box.scale.y=(height-.004)/.45;box.scale.z=(plane-.025+.295)/bodyDepth;
