@@ -9004,7 +9004,9 @@ function layOutLoft(){
   const idx=P.indexOf(g),upper=idx>=0;
   const face=upper?(islandKey==="burgundy"&&idx>=shelfStart?.145:.161)
    :islandKey==="burgundy"?.367:islandKey==="blue"?(g===loftExtras[0]?.3675:.3655):(g===fe?.3675:.3725);
-  const plane=face+(second?.10:0);
+  // Match the adjacent tall front. Keep the return in its own local coordinates.
+  const towerFace=islandKey==="green"?.3725:islandKey==="blue"?.3655:.367;
+  const plane=second&&upper?towerFace:face;
   g.visible=enabled;g.position.set(x,upper?upperBase:towerBase,depthZ);g.rotation.y=turn;
   const [box,door,pull]=g.children;
   box.material=door.material=Me;
