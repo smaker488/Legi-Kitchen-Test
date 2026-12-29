@@ -8964,9 +8964,14 @@ function syncCabinetLights(hue){
  lowerWash.width=right-left;
  lowerWash.position.set((left+right)/2,.54,1.02);
  if(returnWash){
-  returnWash.position.set(end-.88,.67,1.65);
+  // Keep the emitter in the aisle, outside the island end panel.
+  const aisleEdge=islandPreset.ix+islandPreset.iw/2+.10;
+  const sourceX=Math.min(end-.38,Math.max(end-.88,aisleEdge));
+  const reach=sourceX<aisleEdge?islandPreset.iz-islandPreset.depth/2-.06:2.475;
+  returnWash.width=reach-.825;
+  returnWash.position.set(sourceX,.60,(reach+.825)/2);
   returnWash.color.copy(hue);
-  returnWash.intensity=power*.53;
+  returnWash.intensity=power*.53*Math.pow((end-sourceX)/.88,.85);
  }
  lowerWash.color.copy(hue);lowerWash.intensity=power*1.2;
  e.userData.legiPower=power/100;
