@@ -9160,8 +9160,28 @@ O("hobMinus").onclick=()=>{chosen=1;step(-1)};O("hobPlus").onclick=()=>{chosen=1
 O("left").onclick=()=>step(-1);O("right").onclick=()=>step(1);display();})(),addEventListener("resize",oe);let Re=new jt;e.add(Re);let Ce=new jt;e.add(Ce);
 /* LEGI: individual solid letter extrusions, 150 × 50 cm sign footprint and 3 cm wall projection. */
 const neonSign=new jt();neonSign.name="LEGI Furniture";e.add(neonSign);
-const logoFinish=new Q0({color:0xffffff,roughness:.95,emissive:0xffffff,emissiveIntensity:.5});
-const logoPanel=new Mt(new an(1,1,.012),logoFinish);
+const logoFinish=new Q0({color:0xffffff,roughness:.95,emissive:0xffffff,emissiveIntensity:1.05});
+const logoRadius=.105;
+function roundedLogoPanel(){
+ const points=[],uv=[],ring=[],r=logoRadius;
+ for(let k=0;k<4;k++){
+  const cx=(k===0||k===3?1:-1)*(.5-r),cy=(k<2?1:-1)*(.5-r);
+  for(let j=0;j<=16;j++){
+   const angle=(k+j/16)*Math.PI/2;
+   ring.push([cx+r*Math.cos(angle),cy+r*Math.sin(angle)]);
+  }
+ }
+ function vertex(p,z){points.push(p[0],p[1],z);uv.push(.5+p[0],.5+p[1])}
+ for(let i=0;i<ring.length;i++){
+  const a=ring[i],b=ring[(i+1)%ring.length],d=.006;
+  vertex([0,0],d);vertex(a,d);vertex(b,d);
+  vertex([0,0],-d);vertex(b,-d);vertex(a,-d);
+  vertex(a,-d);vertex(b,-d);vertex(b,d);
+  vertex(a,-d);vertex(b,d);vertex(a,d);
+ }
+ const geo=new xt();geo.setAttribute("position",new yt(points,3));geo.setAttribute("uv",new yt(uv,2));geo.computeVertexNormals();geo.computeBoundingSphere();return geo;
+}
+const logoPanel=new Mt(h?new an(1,1,.012):roundedLogoPanel(),logoFinish);
 logoPanel.position.z=.007;logoPanel.userData.legiNeon=true;
 logoPanel.castShadow=false;neonSign.add(logoPanel);
 L++;
@@ -9170,10 +9190,14 @@ Ue.load("data:image/webp;base64,UklGRtRFAABXRUJQVlA4WAoAAAAgAAAA5QQA5QQASUNDUMgB
  const img=tex.image,mask=document.createElement("canvas");
  mask.width=img.width;mask.height=img.height;
  const ctx=mask.getContext("2d");ctx.drawImage(img,0,0);
+ if(h){
+  const panel=document.createElement("canvas");panel.width=img.width;panel.height=img.height;
+  const pen=panel.getContext("2d");pen.beginPath();pen.roundRect(0,0,img.width,img.height,img.width*logoRadius);pen.clip();pen.filter="brightness(1.08)";pen.drawImage(img,0,0);tex.image=panel;tex.needsUpdate=true;
+ }
  const bitmap=ctx.getImageData(0,0,img.width,img.height),px=bitmap.data;
  for(let i=0;i<px.length;i+=4){
   const ink=Math.max(0,Math.min(1,(160-Math.max(px[i],px[i+1],px[i+2]))/125));
-  for(let channel=i;channel<i+3;channel++){const value=px[channel]/255;px[channel]=Math.round(255*(.72*Math.pow(value,2.2)+.245*ink));}
+  for(let channel=i;channel<i+3;channel++){const value=px[channel]/255;px[channel]=Math.round(255*(.72*Math.pow(value,2.2)+.117*ink));}
  }
  ctx.putImageData(bitmap,0,0);
  const inkMap=new g0(mask);inkMap.anisotropy=tex.anisotropy;inkMap.needsUpdate=true;
