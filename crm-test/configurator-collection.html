@@ -9124,7 +9124,7 @@ function layOutLoft(){
   const plane=second&&upper?towerFace:face;
   g.visible=enabled;g.position.set(x,upper?upperBase:towerBase,depthZ);g.rotation.y=turn;
   const [box,door,pull]=g.children;
-  box.material=door.material=Me;
+  box.material=door.material=upper?Me:v.lower;
   box.scale.y=(height-.004)/.45;box.scale.z=(plane-.025+.295)/bodyDepth;
   box.position.set(0,height/2,(plane-.025-.295)/2);
   door.scale.y=(height-.009)/.447;door.scale.x=.592/.597;
