@@ -8629,7 +8629,29 @@ let garden=new Mt(new an(.018,windowHeight,windowWidth),gardenMat);garden.positi
 let pane=y(.025,windowHeight,windowWidth,M,windowHeight/2,(re+ae)/2,Xe,Re);pane.castShadow=!1;pane.receiveShadow=!1;
 for(let ke of[re+.0225,(re+ae)/2,ae-.0225])y(.16,windowHeight,.045,M,windowHeight/2,ke,_e,Re);
 for(let ke of[.0225,windowHeight-.0225])y(.16,.045,windowWidth,M,ke,(re+ae)/2,_e,Re);
-B(N,G,be,$/2,$),B(N,Te,Z,$/2,$),B(N,be,Te,(2.1+$)/2,$-2.1),B(N,be,Te,1.05,2.1,p(9993053)),y(.17,.045,.045,N-.1,1.05,be+.15,d,Re);let Fe=y(F,.12,X,Ae,$+.06,(G+Z)/2,xe,Ce);Fe.castShadow=!1;let Be=-D/2-.3+islandPreset.shift,ge=D+1.2;let lineLength=D-.12,lineX=Be+D/2,lineZ=.55;let lineFrame=y(lineLength,.025,.15,lineX,$-.0125,lineZ,mt,Ce);lineFrame.castShadow=!1;lineFrame.visible=!0;let lineLens=y(lineLength-.035,.012,.135,lineX,$-.028,lineZ,H,Ce);lineLens.castShadow=!1;lineLens.visible=!0;let lineLight=new _i(16770234,720,lineLength-.035,.135);lineLight.position.set(lineX,$-.038,lineZ),lineLight.rotation.x=-Math.PI/2,Ce.add(lineLight),de.push({light:lineLight,lens:lineLens});Re.visible=O("showSides").checked,Ce.visible=O("showCeiling").checked,ne()},ne=function(){let D=V(+O("ceilingWarm").value);syncCabinetLights(D);const pct=O("ceilingOn").checked?Number(O("ceilingPower").value):0;
+B(N,G,be,$/2,$),B(N,Te,Z,$/2,$),B(N,be,Te,(2.1+$)/2,$-2.1),B(N,be,Te,1.05,2.1,p(9993053)),y(.17,.045,.045,N-.1,1.05,be+.15,d,Re);let Fe=y(F,.12,X,Ae,$+.06,(G+Z)/2,xe,Ce);Fe.castShadow=!1;
+const start=-D/2-.3+islandPreset.shift, end=start+D;
+const corner=islandKey==="burgundy", navy=islandKey==="blue";
+const left=start-(corner?0:1.20), right=end+(navy?.60:0);
+const zLine=.55, turn=end-.22;
+function stripSection(from,to,axis,side,joined){
+ const width=.15, inset=.0175;
+ const mid=(from+to)/2, len=to-from;
+ const frame=y(side?width:len,.025,side?len:width,side?axis:mid,$-.0125,side?mid:axis,mt,Ce);
+ frame.castShadow=false;
+ const a=side?from-.0075:from+inset,b=to-(joined?.0075:inset);
+ const center=(a+b)/2, length=b-a;
+ const lens=y(side?.135:length,.012,side?length:.135,side?axis:center,$-.028,side?center:axis,H,Ce);
+ lens.castShadow=false;
+ const light=new _i(16770234,720,side?.135:length,side?length:.135);
+ light.position.set(lens.position.x,$-.038,lens.position.z);
+ light.rotation.x=-Math.PI/2;
+ Ce.add(light);
+ de.push({light,lens});
+}
+stripSection(left,corner?turn+.075:right,zLine,false,corner);
+if(corner)stripSection(zLine+.075,2.50,turn,true,false);
+Re.visible=O("showSides").checked,Ce.visible=O("showCeiling").checked,ne()},ne=function(){let D=V(+O("ceilingWarm").value);syncCabinetLights(D);const pct=O("ceilingOn").checked?Number(O("ceilingPower").value):0;
  for(const {light,lens} of de){
   light.color.copy(D);
   light.intensity=pct*2.4;
