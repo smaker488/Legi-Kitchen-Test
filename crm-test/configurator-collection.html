@@ -9159,14 +9159,14 @@ hob.onclick=()=>{chosen=1;display()};sink.onclick=()=>{chosen=3;display()};
 O("hobMinus").onclick=()=>{chosen=1;step(-1)};O("hobPlus").onclick=()=>{chosen=1;step(1)};O("sinkMinus").onclick=()=>{chosen=3;step(-1)};O("sinkPlus").onclick=()=>{chosen=3;step(1)};
 O("left").onclick=()=>step(-1);O("right").onclick=()=>step(1);display();})(),addEventListener("resize",oe);let Re=new jt;e.add(Re);let Ce=new jt;e.add(Ce);
 /* LEGI: individual solid letter extrusions, 150 × 50 cm sign footprint and 3 cm wall projection. */
-const neonSign=new jt();neonSign.name="Ledi Furniture Configurator — raised 150 × 50 × 3 cm";e.add(neonSign);
+const neonSign=new jt();neonSign.name="Legi Furniture Configurator — raised 150 × 50 × 3 cm";e.add(neonSign);
 const neonMask=document.createElement("canvas");neonMask.width=1200;neonMask.height=400;
 const neonContext=neonMask.getContext("2d");neonContext.textAlign="center";neonContext.textBaseline="middle";neonContext.lineJoin="round";neonContext.fillStyle=neonContext.strokeStyle="#ffffff";
 function paintNeonMask(word,baseline,size,width){
- neonContext.save();neonContext.font='700 '+size+'px "Trebuchet MS", "DejaVu Sans", Verdana, sans-serif';neonContext.translate(600,0);neonContext.scale(width/neonContext.measureText(word).width,1);
+ neonContext.save();neonContext.font='400 '+size+'px "OpenAI Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif';neonContext.translate(600,0);neonContext.scale(width/neonContext.measureText(word).width,1);
  neonContext.fillText(word,0,baseline);neonContext.restore();
 }
-paintNeonMask("Ledi Furniture",110,157,1130);paintNeonMask("Configurator",282,147,1030);
+paintNeonMask("Legi Furniture",103,154,1130);paintNeonMask("Configurator",284,154,1030);
 function neonTint(colour){
  const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=400;const ctx=canvas.getContext("2d");
  ctx.drawImage(neonMask,0,0);ctx.globalCompositeOperation="source-in";ctx.fillStyle=colour;ctx.fillRect(0,0,1200,400);return canvas;
