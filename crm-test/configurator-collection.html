@@ -8771,12 +8771,13 @@ function plinth(x0,x1,z0,z1,mat=woodDark){
 if(islandKey==="blue"){
  // Left half is an actual recessed seating bay; two slab doors, then three front-facing oak cubbies.
  const seatingEnd=leftEdge+1.55,shelfWidth=.60,shelfStart=rightEdge-shelfWidth,doorStart=seatingEnd;
- islandBody(leftEdge,seatingEnd,back,-.10,v.lower);
+ islandBody(leftEdge,seatingEnd,back,-.10,v.lower,.90,.45);
  islandBody(leftEdge,leftEdge+.045,-.10,front,v.lower,.90,.45);
- islandBody(doorStart,shelfStart,back,front-.032,v.lower);
+ islandBody(doorStart,doorStart+.045,back,front-.032,v.lower,.90,.45);
+ islandBody(doorStart+.045,shelfStart,back,front-.032,v.lower);
  islandDoors(doorStart,shelfStart,2,front-.010);
  islandDoors(doorStart,shelfStart,2,back-.012);
- plinth(doorStart,rightEdge,back+.08,front-.045,m);
+ plinth(doorStart+.045,rightEdge,back+.08,front-.045,m);
  const sx=(shelfStart+rightEdge)/2,depthShelf=front-back;
  y(shelfWidth,.82,.034,sx,.48,back+.018,shelfBack,islandGroup);
  for(const px of [shelfStart+.016,rightEdge-.016])y(.032,.82,depthShelf,px,.48,(front+back)/2,shelfOak,islandGroup);
