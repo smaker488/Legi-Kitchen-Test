@@ -9166,7 +9166,7 @@ function paintNeonMask(word,baseline,size,width){
  neonContext.save();neonContext.font='400 '+size+'px "OpenAI Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif';neonContext.translate(600,0);neonContext.scale(width/neonContext.measureText(word).width,1);
  neonContext.fillText(word,0,baseline);neonContext.restore();
 }
-paintNeonMask("Legi Furniture",103,154,1130);paintNeonMask("Configurator",284,154,1030);
+paintNeonMask("Legi Furniture",103,154,1130);paintNeonMask("Configurator",284,123.2,824);
 function neonTint(colour){
  const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=400;const ctx=canvas.getContext("2d");
  ctx.drawImage(neonMask,0,0);ctx.globalCompositeOperation="source-in";ctx.fillStyle=colour;ctx.fillRect(0,0,1200,400);return canvas;
@@ -9207,21 +9207,9 @@ if(h){
 
 }
 const signFace=neonSign.children.at(-1).material,signEdge=neonSign.children[0].material;
-const signBloom=document.createElement("canvas");
-signBloom.width=1440;signBloom.height=640;
-const glowCtx=signBloom.getContext("2d");
-glowCtx.filter="blur(24px)";
-glowCtx.drawImage(neonMask,120,120);
-const glowMat=neonRasterMaterial(signBloom,0);
-glowMat.alphaTest=.002;
-const halo=new Mt(new an(1.8,.8,.0005),glowMat);
-halo.position.z=.001;halo.userData.legiNeon=true;halo.renderOrder=-1;neonSign.add(halo);
 function syncWallSign(){
  const level=.15, tone=V(3200);
  signFace.roughness=.96;signFace.metalness=0;signEdge.roughness=.92;
- halo.visible=true;
- glowMat.emissive.copy(tone);glowMat.emissiveIntensity=level*8;
- glowMat.opacity=Math.sqrt(level);
  signEdge.emissive.copy(tone);signEdge.emissiveIntensity=level*2;
  signFace.emissive.setHex(0x91b6a9);signFace.emissiveIntensity=level*1.12;
  if(h){
