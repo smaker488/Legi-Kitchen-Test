@@ -9278,7 +9278,17 @@ const meta=config?{kitchen_design:['blue','green','burgundy'].includes(design)?d
 let active=false;
 function tag(){window.dataLayer.push(arguments)}
 function track(name,params={}){
- if(active)tag('event',name,{...meta,...params});
+ if(!active)return;
+ tag('event',name,{...meta,...params});
+ try{
+  const k='legi_metrics_v1';
+  let visitor_id=localStorage.getItem(k);
+  if(!visitor_id){visitor_id=crypto.randomUUID();localStorage.setItem(k,visitor_id)}
+  fetch('https://legi-kitchen-project-compass.lovable.app/api/public/analytics',{
+   method:'POST',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,
+   body:JSON.stringify({visitor_id,event_id:crypto.randomUUID(),event_name:name})
+  }).catch(()=>{});
+ }catch{}
 }
 window.legiMeasure=track;
 function enable(){
@@ -9324,22 +9334,22 @@ function draw(){
   button(en?'Privacy':'კონფიდენციალურობა',()=>{choice='';draw()},true);
  }else{
   document.body.append(box);box.style.position='fixed';box.style.padding='13px';
-  box.append(en?'Allow Google Analytics cookies to measure visits, design choices and submitted requests? Both options let you use the site.':'თანახმა ხართ, Google Analytics-ის ქუქიების საშუალებით აღვრიცხოთ ვიზიტები, დიზაინის არჩევა და განაცხადის გაგზავნა? საიტით სარგებლობა უარის შემთხვევაშიც შეგიძლიათ.',document.createElement('br'));
+  box.append(en?'Allow LEGI and Google Analytics to use browser identifiers to measure visits, design choices and submitted requests? Both options let you use the site.':'თანახმა ხართ, LEGI-სა და Google Analytics-ში ბრაუზერის იდენტიფიკატორებით აღვრიცხოთ ვიზიტები, დიზაინის არჩევა და განაცხადის გაგზავნა? საიტით სარგებლობა უარის შემთხვევაშიც შეგიძლიათ.',document.createElement('br'));
   button(en?'Allow':'ვეთანხმები',()=>save('yes'));
   button(en?'Decline':'უარი',()=>save('no'));
  }
 }
 function save(next){
- choice=next;try{localStorage.setItem(key,next)}catch{}
+ choice=next;try{localStorage.setItem(key,next);localStorage.setItem('legi_stats_consent',next)}catch{}
  if(next==='yes')enable();
  else if(active){
-  active=false;window['ga-disable-'+id]=true;
+  try{localStorage.removeItem('legi_metrics_v1')}catch{} active=false;window['ga-disable-'+id]=true;
   tag('consent','update',{analytics_storage:'denied'});
   for(const name of ['_ga','_ga_1XVEYX40JS'])document.cookie=name+'=;max-age=0;path=/Legi-Kitchen-Test/';
  }
  draw()
 }
-if(choice==='yes')enable();
+if(choice==='yes'&&localStorage.getItem('legi_stats_consent')!=='yes')choice='';if(choice==='yes')enable();
 document.body.append(box);draw();
 new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();</script></body>
