@@ -4,7 +4,57 @@ const $=id=>document.getElementById(id),config=window.LEGI_INTAKE_CONFIG||{},emb
 let snapshot=null,lockedPayload=null,busy=false,reference='',manualImage=null;
 const status=(message,error=false)=>{$('status').textContent=message;$('status').classList.toggle('error',error)};
 const form=$('requestForm');
-function syncSend(){ $('send').disabled=!(config.enabled&&config.endpoint&&snapshot&&$('consent').checked&&!busy&&!reference); }
+const roomPhotos=[];
+let preparing=false;
+const tx=(ka,en)=>document.documentElement.lang==='en'?en:ka;
+function refreshPhotos(){
+ $('aiLabel').textContent=tx('ატვირთეთ თქვენს მიერ ოთახის ხედზე AI გენერირებული ვარიანტი.','Upload an AI-generated design based on a photo of your room.');
+ $('aiHint').textContent=tx('არასავალდებულო · მაქსიმუმ 3 ფოტო · თითო 15 მბ-მდე','Optional · Up to 3 photos · 15 MB each');
+ $('aiAdd').disabled=$('aiFiles').disabled=preparing||roomPhotos.length>=3;
+ $('aiAdd').textContent=preparing?tx('ფოტო მუშავდება…','Processing…'):tx('+ ფოტოს დამატება','+ Add photo')+'  ('+roomPhotos.length+'/3)';
+ $('aiList').replaceChildren();
+ roomPhotos.forEach((src,i)=>{
+  const card=document.createElement('div'),img=new Image(),remove=document.createElement('button');
+  img.src=src;img.alt=tx('ვარიანტი ','Option ')+(i+1);
+  remove.type='button';remove.textContent='×';remove.disabled=preparing;
+  remove.setAttribute('aria-label',tx('ფოტოს წაშლა ','Remove photo ')+(i+1));
+  remove.onclick=()=>{roomPhotos.splice(i,1);$('aiError').textContent='';refreshPhotos()};
+  card.append(img,remove);$('aiList').append(card);
+ });
+}
+new MutationObserver(refreshPhotos).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+refreshPhotos();
+$('aiAdd').onclick=()=>$('aiFiles').click();
+async function roomPhoto(file){
+ const budget=Math.min(360000,Math.floor((1950000-(embedded?snapshot?.renderDataUrl?.length||1500000:1500000))/3));
+ if(!/^image\/(jpeg|png|webp)$/i.test(file.type)||file.size>15*1024*1024)throw Error();
+ const url=URL.createObjectURL(file);
+ try{
+  const image=new Image();image.src=url;await image.decode();
+  const c=document.createElement('canvas'),ctx=c.getContext('2d');
+  for(const edge of [1280,1024,800,640,480]){
+   const scale=Math.min(1,edge/Math.max(image.naturalWidth,image.naturalHeight));
+   const w=Math.round(image.naturalWidth*scale),h=Math.round(image.naturalHeight*scale);
+   c.width=Math.max(64,w);c.height=Math.max(64,h);
+   ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(image,(c.width-w)/2,(c.height-h)/2,w,h);
+   for(const q of [.88,.76,.62]){
+    const data=c.toDataURL('image/jpeg',q);
+    if(data.startsWith('data:image/jpeg;base64,')&&data.length<=budget)return data;
+   }
+  }
+  throw Error();
+ }finally{URL.revokeObjectURL(url)}
+}
+$('aiFiles').onchange=async e=>{
+ const files=Array.from(e.target.files);e.target.value='';
+ if(preparing||busy||!files.length)return;
+ $('aiError').textContent='';
+ if(files.length+roomPhotos.length>3){$('aiError').textContent=tx('შეგიძლიათ ატვირთოთ სულ 3 ფოტო.','Choose up to 3 photos in total.');return}
+ preparing=true;refreshPhotos();syncSend();
+ try{for(const file of files){try{roomPhotos.push(await roomPhoto(file))}catch{$('aiError').textContent=tx('ფოტო ვერ დაემატა. აირჩიეთ JPG, PNG ან WebP, 15 მბ-მდე.','Could not add photo. Choose JPG, PNG or WebP up to 15 MB.')}}}
+ finally{preparing=false;refreshPhotos();syncSend()}
+};
+function syncSend(){ $('send').disabled=!(config.enabled&&config.endpoint&&snapshot&&$('consent').checked&&!busy&&!preparing&&!reference); }
 $('consent').addEventListener('change',syncSend);
 syncSend();
 function furnitureMaterials(items){return items.filter(m=>['ქვედა ფასადი','ზედა ფასადი','მესამე იარუსი — ანტრესოლი','სამუშაო ზედაპირი','თარო'].includes(m.label.trim()));}
@@ -14,9 +64,9 @@ function closeForm(){if(busy){status('მიმდინარეობს გ�
 $('close').onclick=closeForm;
 function getMaterials(){if(embedded)return furnitureMaterials(snapshot.materials);return $('manualMaterials').value.split('\n').map(s=>s.trim()).filter(Boolean).map(line=>{const pos=line.indexOf(':');return pos<0?{label:'მასალა',code:line}:{label:line.slice(0,pos).trim(),code:line.slice(pos+1).trim()}})}
 function mapConfiguration(settings){const out={};const fields={lowerCabinets:'lowerCabinets',upperCabinets:'upperCabinets',tier:'mezzanine',lift:'plinthCm',handles:'lowerHandles',upperhandles:'upperHandles',tierhandles:'mezzanineHandles',fridgeHandles:'fridgeHandles',hobPosition:'hobPosition',sinkPosition:'sinkPosition',led:'worktopLed',power:'worktopLedPower',warm:'worktopLedWarmth',floorOn:'floorLed',floorPower:'floorLedPower',floorWarm:'floorLedKelvin',ceilingOn:'ceilingLed',ceilingPower:'ceilingLedPower',ceilingWarm:'ceilingLedKelvin'};for(const [from,to] of Object.entries(fields)){const value=settings[from];if(value!==undefined&&(!['hobPosition','sinkPosition'].includes(from)||value>=1&&value<=16))out[to]=value}if(settings.finish==='.65'||settings.finish==='.12')out.finish=settings.finish==='.65'?'matte':'gloss';return out}
-function makePayload(){const full=getMaterials(),long=full.filter(m=>m.code.length>60&&m.sku),materials=full.map(m=>({label:m.label.trim(),code:long.includes(m)?String(m.sku):m.code.trim()}));if(!materials.length||materials.length>24||materials.some(m=>!m.label||!m.code||m.label.length>80||m.code.length>60))throw Error('გადაამოწმეთ არჩეული მასალების კოდები.');const phone=$('phone').value.trim(),digits=phone.replace(/\D/g,'');if(!(digits.length===9||(digits.length===12&&digits.startsWith('995'))||(phone.startsWith('+')&&digits.length>=10&&digits.length<=15)))throw Error('შეიყვანეთ საქართველოს 9-ნიშნა ან საერთაშორისო ტელეფონის ნომერი.');const settings=snapshot.settings||{},variants={blue:'ლურჯი',burgundy:'ბურგუნდი',green:'მწვანე'};const variant=Object.prototype.hasOwnProperty.call(variants,settings.islandPreset)?variants[settings.islandPreset]:'';const designInfo=variant?'სამზარეულოს ვარიანტი: '+variant+'\nკუნძული და სკამები: '+(settings.islandOn?'ჩართული ('+settings.islandWidthCm+' × '+settings.islandDepthCm+' სმ)':'გამორთული')+'\nგაზქურის მდებარეობა: '+(settings.hobLocation==='island'?'კუნძულზე':'ძირითად სამზარეულოში')+'\n':'';const comment=designInfo+long.map(m=>m.label+' — '+m.code+'\n').join('')+(snapshot.cabinetSummary?snapshot.cabinetSummary+'\n':'')+'სასურველი ფორმა: '+$('shape').value+'\nსასურველი შეთავაზება: '+$('offer').value+($('comment').value.trim()?'\nკომენტარი: '+$('comment').value.trim():'');if(comment.length>2000)throw Error('კომენტარი ზედმეტად გრძელია.');const payload={requestId:crypto.randomUUID(),name:$('name').value.trim(),phone,comment,consent:$('consent').checked,materials,configuration:mapConfiguration(snapshot.settings||{}),renderDataUrl:snapshot.renderDataUrl,source:'kitchen-v5.4',honeypot:$('website').value};if(!payload.name||!payload.consent)throw Error('შეავსეთ სახელი და დაადასტურეთ დაკავშირების თანხმობა.');if(new TextEncoder().encode(JSON.stringify(payload)).length>2000000)throw Error('რენდერი ზედმეტად დიდია.');return payload}
+function makePayload(){const full=getMaterials(),long=full.filter(m=>m.code.length>60&&m.sku),materials=full.map(m=>({label:m.label.trim(),code:long.includes(m)?String(m.sku):m.code.trim()}));if(!materials.length||materials.length>24||materials.some(m=>!m.label||!m.code||m.label.length>80||m.code.length>60))throw Error('გადაამოწმეთ არჩეული მასალების კოდები.');const phone=$('phone').value.trim(),digits=phone.replace(/\D/g,'');if(!(digits.length===9||(digits.length===12&&digits.startsWith('995'))||(phone.startsWith('+')&&digits.length>=10&&digits.length<=15)))throw Error('შეიყვანეთ საქართველოს 9-ნიშნა ან საერთაშორისო ტელეფონის ნომერი.');const settings=snapshot.settings||{},variants={blue:'ლურჯი',burgundy:'ბურგუნდი',green:'მწვანე'};const variant=Object.prototype.hasOwnProperty.call(variants,settings.islandPreset)?variants[settings.islandPreset]:'';const designInfo=variant?'სამზარეულოს ვარიანტი: '+variant+'\nკუნძული და სკამები: '+(settings.islandOn?'ჩართული ('+settings.islandWidthCm+' × '+settings.islandDepthCm+' სმ)':'გამორთული')+'\nგაზქურის მდებარეობა: '+(settings.hobLocation==='island'?'კუნძულზე':'ძირითად სამზარეულოში')+'\n':'';const comment=designInfo+long.map(m=>m.label+' — '+m.code+'\n').join('')+(snapshot.cabinetSummary?snapshot.cabinetSummary+'\n':'')+'სასურველი ფორმა: '+$('shape').value+'\nსასურველი შეთავაზება: '+$('offer').value+($('comment').value.trim()?'\nკომენტარი: '+$('comment').value.trim():'');if(comment.length>2000)throw Error('კომენტარი ზედმეტად გრძელია.');const payload={requestId:crypto.randomUUID(),name:$('name').value.trim(),phone,comment,consent:$('consent').checked,materials,configuration:mapConfiguration(snapshot.settings||{}),renderDataUrl:snapshot.renderDataUrl,source:'kitchen-v5.4',honeypot:$('website').value};if(roomPhotos.length)payload.roomPhotos=roomPhotos.slice();if(!payload.name||!payload.consent)throw Error('შეავსეთ სახელი და დაადასტურეთ დაკავშირების თანხმობა.');if(new TextEncoder().encode(JSON.stringify(payload)).length>2000000)throw Error('რენდერი ზედმეტად დიდია.');return payload}
 function displayResult(ref){reference=ref;$('reference').textContent=ref;form.hidden=true;$('success').hidden=false;$('placeholder').hidden=true;window.scrollTo({top:0,behavior:'smooth'})}
-form.addEventListener('submit',async e=>{e.preventDefault();if(busy||reference)return;if(!$('consent').checked){syncSend();status('გაგზავნისთვის დაადასტურეთ მონაცემების გადაცემაზე თანხმობა.',true);return}if(!config.enabled||!config.endpoint){status('გაგზავნა ჯერ არ არის გააქტიურებული.',true);return}if(!snapshot){status('საჭიროა რენდერი.',true);return}if(!lockedPayload){if(!form.reportValidity())return;try{lockedPayload=makePayload()}catch(err){status(err.message,true);return}}busy=true;$('fields').disabled=true;$('send').disabled=true;$('close').disabled=true;$('progress').hidden=false;status('მოთხოვნა იგზავნება…');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),35000);try{const response=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'application/json',...(config.headers||{})},body:JSON.stringify(lockedPayload),signal:controller.signal,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});let parsed={};try{parsed=await response.json()}catch{}if(!response.ok){const definite=[400,413,415,422].includes(response.status);if(definite){lockedPayload=null;$('fields').disabled=false}if(response.status===429)throw Error('ძალიან ბევრი მოთხოვნაა. ცოტა ხანში სცადეთ ხელახლა.');if(response.status===409)throw Error('მოთხოვნის სტატუსი გაურკვეველია. გთხოვთ, შეინახოთ ეს ფანჯარა და დაუკავშირდეთ LEGI Furniture-ს.');if(definite)throw Error('მოთხოვნის მონაცემები ვერ დამუშავდა. გადაამოწმეთ ველები და რენდერი.');throw Error('სერვერმა მიღება ვერ დაადასტურა. სცადეთ ხელახლა.')}const ref=parsed.reference;if(![200,201].includes(response.status)||typeof ref!=='string'||!/^KD-[A-Z0-9]{8}$/.test(ref))throw Error('მიღების ნომერი ვერ დადასტურდა. სცადეთ ხელახლა.');displayResult(ref)}catch(err){status(err.name==='AbortError'?'კავშირი შეფერხდა. ხელახლა გაგზავნისას იგივე მოთხოვნის ნომერი გამოიყენება.':(err.message||'კავშირი შეფერხდა. სცადეთ ხელახლა.'),true);$('send').textContent=lockedPayload?'ხელახლა გაგზავნა':'შენახვა და გაგზავნა'}finally{clearTimeout(timer);busy=false;$('progress').hidden=true;syncSend();$('close').disabled=false}});
+form.addEventListener('submit',async e=>{e.preventDefault();if(busy||reference||preparing)return;if(!$('consent').checked){syncSend();status('გაგზავნისთვის დაადასტურეთ მონაცემების გადაცემაზე თანხმობა.',true);return}if(!config.enabled||!config.endpoint){status('გაგზავნა ჯერ არ არის გააქტიურებული.',true);return}if(!snapshot){status('საჭიროა რენდერი.',true);return}if(!lockedPayload){if(!form.reportValidity())return;try{lockedPayload=makePayload()}catch(err){status(err.message,true);return}}busy=true;$('fields').disabled=true;$('send').disabled=true;$('close').disabled=true;$('progress').hidden=false;status('მოთხოვნა იგზავნება…');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),35000);try{const response=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'application/json',...(config.headers||{})},body:JSON.stringify(lockedPayload),signal:controller.signal,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});let parsed={};try{parsed=await response.json()}catch{}if(!response.ok){const definite=[400,413,415,422].includes(response.status);if(definite){lockedPayload=null;$('fields').disabled=false}if(response.status===429)throw Error('ძალიან ბევრი მოთხოვნაა. ცოტა ხანში სცადეთ ხელახლა.');if(response.status===409)throw Error('მოთხოვნის სტატუსი გაურკვეველია. გთხოვთ, შეინახოთ ეს ფანჯარა და დაუკავშირდეთ LEGI Furniture-ს.');if(definite)throw Error('მოთხოვნის მონაცემები ვერ დამუშავდა. გადაამოწმეთ ველები და რენდერი.');throw Error('სერვერმა მიღება ვერ დაადასტურა. სცადეთ ხელახლა.')}const ref=parsed.reference;if(![200,201].includes(response.status)||typeof ref!=='string'||!/^KD-[A-Z0-9]{8}$/.test(ref))throw Error('მიღების ნომერი ვერ დადასტურდა. სცადეთ ხელახლა.');displayResult(ref)}catch(err){status(err.name==='AbortError'?'კავშირი შეფერხდა. ხელახლა გაგზავნისას იგივე მოთხოვნის ნომერი გამოიყენება.':(err.message||'კავშირი შეფერხდა. სცადეთ ხელახლა.'),true);$('send').textContent=lockedPayload?'ხელახლა გაგზავნა':'შენახვა და გაგზავნა'}finally{clearTimeout(timer);busy=false;$('progress').hidden=true;syncSend();$('close').disabled=false}});
 $('download').addEventListener('click',async()=>{if(!reference||!snapshot)return;try{const image=new Image();image.src=snapshot.renderDataUrl;await image.decode();const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');const logo=document.querySelector('header img.legi-identity');
 await logo.decode();
 const lines=[];
