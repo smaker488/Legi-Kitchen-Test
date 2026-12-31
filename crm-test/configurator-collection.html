@@ -9334,7 +9334,7 @@ function draw(){
   button(en?'Privacy':'კონფიდენციალურობა',()=>{choice='';draw()},true);
  }else{
   document.body.append(box);box.style.position='fixed';box.style.padding='13px';
-  box.append(en?'Allow LEGI and Google Analytics to use browser identifiers to measure visits, design choices and submitted requests? Both options let you use the site.':'თანახმა ხართ, LEGI-სა და Google Analytics-ში ბრაუზერის იდენტიფიკატორებით აღვრიცხოთ ვიზიტები, დიზაინის არჩევა და განაცხადის გაგზავნა? საიტით სარგებლობა უარის შემთხვევაშიც შეგიძლიათ.',document.createElement('br'));
+  box.append(en?'May LEGI and Google Analytics use browser IDs to count visits, design choices and submissions?':'თანახმა ხართ, LEGI-მ და Google Analytics-მა ბრაუზერის კოდით აღრიცხონ ვიზიტები, დიზაინის არჩევა და განაცხადები?',document.createElement('br'));
   button(en?'Allow':'ვეთანხმები',()=>save('yes'));
   button(en?'Decline':'უარი',()=>save('no'));
  }
